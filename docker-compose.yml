@@ -1,0 +1,21 @@
+# Имя проекта задано явно: имя папки содержит кириллицу и пробелы,
+# а Docker Compose требует имя вида [a-z0-9][a-z0-9_-]*
+name: lead-bridge
+
+services:
+  lead-bridge:
+    build: .
+    container_name: lead-bridge
+    ports:
+      - "8000:8000"
+    # Секреты берутся из .env на хосте и не попадают в образ
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      DB_FILE: /data/leads.db
+    volumes:
+      - leads-data:/data
+    restart: unless-stopped
+
+volumes:
+  leads-data:

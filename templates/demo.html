@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Форма заявки (демо)</title>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;
+       background:#0f1115;color:#e6e9ef;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+  form{background:#171a21;border:1px solid #262b36;border-radius:14px;
+       padding:26px;width:340px;display:grid;gap:12px}
+  h1{font-size:18px;margin:0 0 6px}
+  p{margin:0;color:#8b93a5;font-size:13px}
+  input,textarea{background:#0b0d11;border:1px solid #262b36;border-radius:9px;
+       padding:10px 12px;color:#e6e9ef;font:inherit;width:100%}
+  input:focus,textarea:focus{outline:none;border-color:#4f8cff}
+  button{background:#4f8cff;border:0;border-radius:9px;padding:11px;color:#fff;
+       font:inherit;font-weight:600;cursor:pointer}
+  button:hover{filter:brightness(1.1)}
+  #out{font-size:13px;min-height:18px;color:#2ecc71}
+  a{color:#8b93a5;font-size:13px;text-decoration:none}
+</style>
+</head>
+<body>
+<!-- Демо-форма: имитирует часть сайта, которая отправляет заявку на сервер -->
+<form id="f">
+  <div>
+    <h1>Оставить заявку</h1>
+    <p>Форма отправит данные на <code>POST /webhook</code></p>
+  </div>
+  <input name="name"   placeholder="Имя" required>
+  <input name="phone"  placeholder="Телефон">
+  <input name="email"  placeholder="E-mail" type="email">
+  <textarea name="message" rows="3" placeholder="Сообщение"></textarea>
+  <input name="source" value="демо-страница" hidden>
+  <button type="submit">Отправить</button>
+  <div id="out"></div>
+  <a href="/">← к панели заявок</a>
+</form>
+
+<script>
+const form = document.getElementById('f');
+const out  = document.getElementById('out');
+const SECRET = {{ secret | tojson }};
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  out.textContent = 'Отправка…';
+  try {
+    const r = await fetch('/webhook', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Webhook-Secret': SECRET
+      },
+      body: JSON.stringify(Object.fromEntries(new FormData(form)))
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'ошибка');
+    out.style.color = '#2ecc71';
+    out.textContent = '✓ Заявка #' + d.id + ' сохранена, отправляется в Telegram';
+    form.reset();
+  } catch (err) {
+    out.style.color = '#ff5f56';
+    out.textContent = '✗ ' + err.message;
+  }
+});
+</script>
+</body>
+</html>
